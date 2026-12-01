@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%22116%22%20height%3D%22116%22%20rx%3D%2226%22%20fill%3D%22%230f2238%22%20stroke%3D%22%232a4a68%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2228%22%20width%3D%2215%22%20height%3D%2264%22%20rx%3D%227.5%22%20fill%3D%22%234de0c3%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2228%22%20width%3D%2215%22%20height%3D%2264%22%20rx%3D%227.5%22%20fill%3D%22%2370aaff%22%2F%3E%3Cpath%20d%3D%22M45%2072%20L75%2050%22%20stroke%3D%22%23bff5ea%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M66%2044%20L80%2046%20L76%2059%22%20stroke%3D%22%23bff5ea%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E">
 <link rel="canonical" href="https://jobs.intellisoft-tech.com/">
-<script>window.IJ_CONFIG = {"e":"Y2V4ZS9nYzFMRGZ3U250MGQtSDlzZi1MS0lFTGdyZWxHWXpCWkF5ZHJEYU14YnpwWTJEQ0FkU2ZJWDhHdWlMQlFMQnZrRWVUeWJjeWZLQS9zL3NvcmNhbS9tb2MuZWxnb29nLnRwaXJjcy8vOnNwdHRo","version":"1.25.2"};</script>
+<script>window.IJ_CONFIG = {"e":"Y2V4ZS9nYzFMRGZ3U250MGQtSDlzZi1MS0lFTGdyZWxHWXpCWkF5ZHJEYU14YnpwWTJEQ0FkU2ZJWDhHdWlMQlFMQnZrRWVUeWJjeWZLQS9zL3NvcmNhbS9tb2MuZWxnb29nLnRwaXJjcy8vOnNwdHRo","version":"1.27.0"};</script>
 <style>
 :root{--bg:#080f18;--bg2:#0c1825;--panel:#132438;--panel2:#1b324d;--line:#2a4563;--line2:#3c5e85;--text:#f2fbfe;--muted:#b8d8e1;--dim:#8aaeb7;
 --a:#6bc8e7;--a-ink:#ffffff;--b:#22d3ee;--c:#7fb4e7;--gold:#fbbf24;--bad:#fb7185;--good:#34d399;--warn:#fbbf24;--radius:16px;--shadow:0 30px 80px #0009;
@@ -5823,6 +5823,102 @@ renderApp = function () {
   } catch (e) { /* decoration only */ }
   return r;
 };
+const ihEmpRenderApp = renderApp;
+renderApp = function () {
+  const g = NAV.find(x => x[0] === 'Admin');
+  if (g && !g[1].some(n => n[0] === 'intelliemp')) g[1].splice(2, 0, ['intelliemp', ic('users'), 'IntelliEmp']);
+  return ihEmpRenderApp.apply(this, arguments);
+};
+PAGES.intelliemp = () => {
+  if (!can('ADMIN')) return head('IntelliEmp') + '<div class="empty">An administrator connects IntelliEmp. Recruiters can then send hires from a candidate\'s page.</div>';
+  const r = S.iemp;
+  if (!r) { call('getIntelliEmp').then(x => { S.iemp = x; renderApp(); }, e => { S.iemp = { error: e.message }; renderApp(); }); return head('IntelliEmp') + '<div class="loading">Loading<span class="pulse"></span></div>'; }
+  if (r.error) return head('IntelliEmp') + '<div class="empty">' + esc(r.error) + '</div>';
+  return head('IntelliEmp', 'Onboarding, timesheets and immigration for the people you hire') +
+    '<div class="card"><div class="row between wrap-row"><h3 class="mb0">' + ic('users') + ' Connection</h3>' + (r.connected ? chip('Connected' + (r.company ? ' · ' + r.company : ''), 'ok') : chip('Not connected')) + '</div>' +
+    '<p class="small muted mt8">When someone accepts an offer, is marked Hired, is converted from a vendor, or a submission is marked Placed, IntelliEmp creates their employee record with the right onboarding checklist for their work authorization, ' +
+    'files their documents (passport, I-797, I-94, EAD, green card, offer) and invites them to the employee portal. Social Security cards are never sent.</p>' +
+    '<form data-form="iemp-save"><div class="form-row">' + field('IntelliEmp address', inp('url', r.url, 'type="url" required')) +
+    field('Company key' + (r.keyHint ? ' (saved ' + esc(r.keyHint) + ')' : ''), inp('key', '', 'placeholder="' + (r.connected ? 'Leave blank to keep the saved key' : 'iemp_…') + '" autocomplete="off"')) + '</div>' +
+    '<label class="check mt8"><input type="checkbox" name="autoSend"' + (r.autoSend ? ' checked' : '') + '> Send every new hire and placement to IntelliEmp automatically</label>' +
+    '<label class="check"><input type="checkbox" name="invite"' + (r.invite ? ' checked' : '') + '> Invite them to the IntelliEmp employee portal right away</label>' +
+    '<div class="row mt16"><button class="btn">' + (r.connected ? 'Save' : 'Connect') + '</button>' + (r.connected ? '<button type="button" class="btn ghost" data-action="iemp-disconnect">Disconnect</button>' : '') + '</div></form>' +
+    '<p class="tiny dim mt8">Get the key in IntelliEmp → Settings → IntelliHire → Create a company key. Saving tests the connection.</p></div>' +
+    (r.connected ? '<div class="card mt16"><h3>' + ic('report') + ' Activity</h3><p class="small">' + r.sent + ' employee(s) created in IntelliEmp' + (r.lastSentAt ? ' · last: ' + esc(r.lastSent) + ', ' + esc(when(r.lastSentAt)) : '') + '</p>' +
+      (r.lastError ? '<div class="notice bad">Last attempt failed (' + esc(when(r.lastErrorAt)) + '): ' + esc(r.lastError) + '</div>' : '') + '</div>' : '');
+};
+FORMS['iemp-save'] = async (v, f, b) => {
+  try { S.iemp = await busy(b, call('saveIntelliEmp', { url: v.url, key: v.key, autoSend: !!v.autoSend, invite: !!v.invite })); S.db.org.intelliEmp = S.iemp.connected; renderApp(); toast(S.iemp.company ? 'Connected to ' + S.iemp.company + ' in IntelliEmp.' : 'Saved.', 'ok'); }
+  catch (e) { fail(e); }
+};
+ACTIONS['iemp-disconnect'] = async (d, el) => {
+  if (!confirm('Disconnect IntelliEmp? Hires stop going to onboarding until you connect again.')) return;
+  try { S.iemp = await busy(el, call('saveIntelliEmp', { disconnect: true })); S.db.org.intelliEmp = false; renderApp(); toast('Disconnected.', 'ok'); } catch (e) { fail(e); }
+};
+const ihEmpCandPage = PAGES.candidate;
+PAGES.candidate = () => {
+  let html = ihEmpCandPage();
+  const id = S.route.parts[1];
+  if (!id || !S.db.org.intelliEmp || !can('RECRUITER')) return html;
+  const hired = (S.db.applications || []).some(a => a.candidateId === id && a.stage === 'Hired');
+  return html.replace('<span class="grow"></span>', '<span class="grow"></span><button class="btn ' + (hired ? '' : 'ghost ') + 'small" data-action="iemp-send" data-id="' + esc(id) + '" title="Create their employee record and onboarding in IntelliEmp">' + ic('users') + ' Send to IntelliEmp</button>');
+};
+ACTIONS['iemp-send'] = async (d, el) => {
+  const hired = (S.db.applications || []).some(a => a.candidateId === d.id && a.stage === 'Hired');
+  if (!hired && !confirm('This candidate is not marked Hired. Send them to IntelliEmp onboarding anyway?')) return;
+  try {
+    const r = await busy(el, call('sendToIntelliEmp', { candidateId: d.id }));
+    openModal(r.created ? 'Sent to IntelliEmp' : 'Updated in IntelliEmp', '<p>' + (r.created ? 'Employee <b>' + esc(r.employeeCode) + '</b> was created in onboarding' : 'Their IntelliEmp record (' + esc(r.employeeCode) + ') was updated') +
+      ' with ' + r.documents + ' document(s).' + (r.invited ? ' They were emailed an invitation to the employee portal.' : '') + '</p>' +
+      (r.skipped && r.skipped.length ? '<div class="notice">Not sent: ' + r.skipped.map(esc).join(', ') + '</div>' : '') + '<div class="row mt16"><button class="btn" data-action="close-modal">Done</button></div>');
+  } catch (e) { fail(e); }
+};
+const ihRewriteCopilotBox = copilotBox;
+copilotBox = function (kind, editing, id) {
+  let h = ihRewriteCopilotBox(kind, editing, id);
+  h = h.replace('accept=".txt,.md,.pdf,.doc,.docx,.rtf"', 'accept=".txt,.md,.pdf,.doc,.docx,.rtf,.png,.jpg,.jpeg,.webp"');
+  if (kind === 'job') h = h.replace(/(<button type="button" class="btn small" data-action="cop-run"[^>]*>[\s\S]*?<\/button>)/,
+    '$1<button type="button" class="btn small secondary" data-action="cop-rewrite" title="Rewrite the title, description and responsibilities into a clear public posting">' + ic('spark') + ' Rewrite with AI</button>');
+  const live = S.db && S.db.org && S.db.org.liveAI;
+  return h.replace('<div class="cop-result"></div>', '<div class="tiny dim mt8">' + (live ? ic('spark') + ' AI is on: it reads attached PDFs directly (tables and layout included) and writes the posting. You review every change.'
+    : 'Using built-in rules. ' + esc((S.db && S.db.org && S.db.org.liveOff) || '')) + '</div><div class="cop-result"></div>');
+};
+async function copSend(btn, fn) {
+  const box = btn.closest('.copilot-box'), form = btn.closest('form'), out = box.querySelector('.cop-result');
+  const kind = btn.dataset.kind || 'job';
+  const text = ((box.querySelector('#cop-text') || {}).value || '').trim();
+  try {
+    const fi = box.querySelector('#cop-file');
+    const file = fi && fi.files && fi.files[0] ? await readFile(fi.files[0]) : null;
+    const cur = formValues(form);
+    if (fn === 'copilotFill' && !file && text.length < 3) return toast('Type, paste or attach something first.', 'error');
+    const r = await busy(btn, call(fn, fn === 'copilotFill' ? { kind: kind, text: text, file: file, current: cur, id: btn.dataset.id || '' } : { text: text, file: file, current: cur }));
+    copShow(form, out, kind, r);
+  } catch (e) { fail(e); }
+}
+function copShow(form, out, kind, r) {
+  const labels = {}; (r.changes || []).forEach(c => { labels[c.field] = c.label; });
+  const pending = Object.keys(r.fields || {}).map(k => { const el = form.elements[k]; return { key: k, label: labels[k] || k, before: String(el ? (el.value || '') : ''), after: String(r.fields[k] == null ? '' : r.fields[k]), hidden: !el }; })
+    .filter(c => c.before !== c.after);
+  form._copPending = pending;
+  const other = kind === 'job' ? pending.filter(c => { const el = form.elements[c.key]; const p = el && el.closest('[data-ij-panel]'); return p && p.hidden; }).length : 0;
+  const long = c => ['description', 'responsibilities'].indexOf(c.key) >= 0;
+  const row = c => '<li><label class="cop-choice"><input type="checkbox" data-cop-key="' + esc(c.key) + '" checked> <span><b>' + esc(c.label) + '</b>' + (c.hidden ? ' <span class="tiny dim">(saved with the profile)</span>' : '') +
+    '<span class="cop-before">' + esc(c.before.slice(0, 180) || '(empty)') + '</span><span class="cop-after" style="white-space:pre-wrap">' + esc(long(c) ? c.after.slice(0, 2500) : c.after.slice(0, 300) || '(cleared)') + '</span></span></label></li>';
+  const tag = r.provider === 'rules' ? 'built-in rules' : 'AI';
+  const flags = r.inclusive && r.inclusive.length ? '<div class="tiny mt8">Wording to check: ' + r.inclusive.slice(0, 5).map(x => esc(x.term || x.word || x)).join(', ') + '</div>' : '';
+  out.innerHTML = pending.length ? '<div class="notice ok small mt8"><b>' + esc(r.summary) + '</b> <span class="tiny dim">(' + tag + ')</span>' +
+    (r.provider === 'rules' && r.aiOff ? '<div class="tiny dim">' + esc(r.aiOff) + '</div>' : '') +
+    '<ul class="cop-changes">' + pending.map(row).join('') + '</ul>' + flags +
+    (other ? '<div class="tiny">' + other + ' change' + (other === 1 ? ' is' : 's are') + ' in later steps of the form — review them before saving.</div>' : '') +
+    '<div class="row mt8 wrap-row"><button type="button" class="btn small" data-action="cop-accept">Apply selected (' + pending.length + ')</button>' +
+    '<button type="button" class="btn tiny ghost" data-action="cop-toggle">Select none</button><button type="button" class="btn tiny ghost" data-action="cop-discard">Discard</button>' +
+    '<span class="tiny dim">Nothing is saved until you click Save.</span></div></div>'
+    : '<div class="notice small mt8">' + esc(r.summary) + '</div>';
+}
+copRun = btn => copSend(btn, 'copilotFill');
+ACTIONS['cop-run'] = (d, el) => copSend(el, 'copilotFill');
+ACTIONS['cop-rewrite'] = (d, el) => copSend(el, 'copilotRewriteJob');
 
 bind();
 route();
