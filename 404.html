@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%22116%22%20height%3D%22116%22%20rx%3D%2226%22%20fill%3D%22%230f2238%22%20stroke%3D%22%232a4a68%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2228%22%20width%3D%2215%22%20height%3D%2264%22%20rx%3D%227.5%22%20fill%3D%22%234de0c3%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2228%22%20width%3D%2215%22%20height%3D%2264%22%20rx%3D%227.5%22%20fill%3D%22%2370aaff%22%2F%3E%3Cpath%20d%3D%22M45%2072%20L75%2050%22%20stroke%3D%22%23bff5ea%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M66%2044%20L80%2046%20L76%2059%22%20stroke%3D%22%23bff5ea%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E">
 <link rel="canonical" href="https://jobs.intellisoft-tech.com/">
-<script>window.IJ_CONFIG = {"e":"Y2V4ZS9nYzFMRGZ3U250MGQtSDlzZi1MS0lFTGdyZWxHWXpCWkF5ZHJEYU14YnpwWTJEQ0FkU2ZJWDhHdWlMQlFMQnZrRWVUeWJjeWZLQS9zL3NvcmNhbS9tb2MuZWxnb29nLnRwaXJjcy8vOnNwdHRo","version":"1.27.0"};</script>
+<script>window.IJ_CONFIG = {"e":"Y2V4ZS9nYzFMRGZ3U250MGQtSDlzZi1MS0lFTGdyZWxHWXpCWkF5ZHJEYU14YnpwWTJEQ0FkU2ZJWDhHdWlMQlFMQnZrRWVUeWJjeWZLQS9zL3NvcmNhbS9tb2MuZWxnb29nLnRwaXJjcy8vOnNwdHRo","version":"1.28.0"};</script>
 <style>
 :root{--bg:#080f18;--bg2:#0c1825;--panel:#132438;--panel2:#1b324d;--line:#2a4563;--line2:#3c5e85;--text:#f2fbfe;--muted:#b8d8e1;--dim:#8aaeb7;
 --a:#6bc8e7;--a-ink:#ffffff;--b:#22d3ee;--c:#7fb4e7;--gold:#fbbf24;--bad:#fb7185;--good:#34d399;--warn:#fbbf24;--radius:16px;--shadow:0 30px 80px #0009;
@@ -482,6 +482,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 .ih-also{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#8fd9c9;text-decoration:none;line-height:1.35}
 .ih-also svg{width:13px;height:13px;flex:0 0 13px}.pcard .ih-also{margin-bottom:6px}
+.jd{line-height:1.65;font-size:15px}.jd p{margin:0 0 12px}.jd h4,.jd-section{margin:20px 0 8px;font-size:15px;letter-spacing:.01em}.jd ul,.jd ol{margin:0 0 14px;padding-left:22px}.jd li{margin:0 0 6px;padding-left:2px}.jd li::marker{color:var(--a,#2dd4bf)}.jd .jd-kv{margin:0 0 4px}.jd .jd-kv b{font-weight:600}.jd>:first-child{margin-top:0}.small .jd{font-size:13px}
 </style>
 
 </head>
@@ -941,7 +942,7 @@ function paintJob() {
     [j.department, j.location, j.workType, j.employmentType, salaryText(j)].filter(Boolean).map(esc).join(' · ') + '</p>' +
     '<p class="small hero-dates">' + (j.publishedAt ? ic('clock') + ' Posted ' + esc(fullDate(j.publishedAt)) : '') + (j.closesAt ? ' &nbsp;·&nbsp; ' + ic('calendar') + ' Apply by ' + esc(fullDate(j.closesAt)) : '') + (j.ref ? ' &nbsp;·&nbsp; Ref ' + esc(j.ref) : '') + '</p></div></div>' +
     '<div class="wrap grid g2 ih-job-layout" style="padding-top:22px;padding-bottom:50px">' +
-    '<div class="card ih-job-description"><h3>About the role</h3>' + reqChips(j, true) + '<p style="white-space:pre-wrap">' + esc(j.description) + '</p>' + (j.responsibilities ? '<h4>What you will do</h4><p style="white-space:pre-wrap">' + esc(j.responsibilities) + '</p>' : '') +
+    '<div class="card ih-job-description"><h3>About the role</h3>' + reqChips(j, true) + jdHtml(j.description) + (j.responsibilities ? '<h4 class="jd-section">What you will do</h4>' + jdHtml(/^\s*[•*\-–\d]/.test(j.responsibilities) ? j.responsibilities : j.responsibilities.split(/\n+/).map(x => '• ' + x).join('\n')) : '') +
     '<h4>Required skills</h4><div>' + chips(j.requiredSkills, 'a') + '</div>' + (j.preferredSkills.length ? '<h4 class="mt16">Nice to have</h4><div>' + chips(j.preferredSkills) + '</div>' : '') +
     (j.minYears ? '<p class="small muted mt16">Experience: ' + j.minYears + '+ years of relevant experience, or equivalent demonstrated skills.</p>' : '') +
     (j.clearance && j.clearance !== 'None' ? '<p class="small">Clearance: ability to obtain and maintain ' + esc(j.clearance) + '.</p>' : '') +
@@ -1168,7 +1169,7 @@ PAGES.job = () => {
     '<p class="small muted">Recruiter: ' + esc(j.recruiter) + (j.hiringManager ? ' · Hiring manager: ' + esc(j.hiringManager) : '') + (j.approvedBy ? ' · Approved by ' + esc(j.approvedBy) : '') + '</p>' +
     '<h4 class="mt16">Application questions</h4>' + (qs.length ? '<ol class="small">' + qs.map(q => '<li>' + esc(q.q) + (q.required ? ' <span class="dim">(required)</span>' : '') + '</li>').join('') + '</ol>' : '<p class="small muted">None.</p>') +
     (hasFeat('ai') && can('RECRUITER') ? '<button class="btn secondary small" data-action="ai-questions" data-id="' + j.id + '">✦ Structured interview questions</button>' : '') +
-    '<details class="mt16"><summary class="small">Description</summary><p class="small" style="white-space:pre-wrap">' + esc(j.description) + '\n\n' + esc(j.responsibilities) + '</p></details></div></div>';
+    '<details class="mt16"><summary class="small">Description</summary><div class="small">' + jdHtml(j.description) + (j.responsibilities ? '<h4>Responsibilities</h4>' + jdHtml(j.responsibilities) : '') + '</div></details></div></div>';
 };
 
 function jobForm(j) {
@@ -2279,7 +2280,7 @@ function rememberJobs(list) { S.ui.extIndex = S.ui.extIndex || {}; (list || []).
 function extJobModal(j) {
   openModal(j.title, '<div class="row wrap-row gap8">' + orgDot(j.org, j) + '<div><b>' + esc(j.org.name) + '</b><div class="small muted">' + [j.location, j.workType, j.employmentType, salaryText(j)].filter(Boolean).map(esc).join(' · ') + '</div></div></div>' +
     (j.sector === 'gov' ? '<div class="notice small mt16">Government position' + (j.agency ? ' · ' + esc(j.agency) : '') + '. Apply on the official site.</div>' : '') + '<div class="mt8">' + postedLabel(j.publishedAt) + (j.closesAt ? '<span class="posted">' + ic('calendar') + 'Closes ' + esc(fullDate(j.closesAt)) + '</span>' : '') + '</div>' +
-    '<p class="mt16" style="white-space:pre-wrap">' + esc(j.description || 'Open the original posting for the full description.') + '</p><div>' + chips(j.requiredSkills) + '</div>' +
+    '<div class="mt16">' + (j.description ? jdHtml(j.description) : '<p>Open the original posting for the full description.</p>') + '</div><div>' + chips(j.requiredSkills) + '</div>' +
     '<div class="row wrap-row mt16"><button class="btn" data-action="ext-apply" data-id="' + esc(j.id) + '">Apply on ' + esc(j.source) + ' ↗</button>' +
     (S.seekerToken ? '' : '<a class="btn secondary" href="#me/register" data-action="close-modal-go" data-to="#me/register">Create a profile to get matched</a>') + '</div>' +
     '<p class="tiny dim mt16">Listing provided by ' + esc(j.source) + '. IntelliHire links to the original posting; applications are handled by the source.</p>', true);
@@ -5919,6 +5920,40 @@ function copShow(form, out, kind, r) {
 copRun = btn => copSend(btn, 'copilotFill');
 ACTIONS['cop-run'] = (d, el) => copSend(el, 'copilotFill');
 ACTIONS['cop-rewrite'] = (d, el) => copSend(el, 'copilotRewriteJob');
+const JD_HEADS = /^(about (the|this) (role|job|position|team|company|us)|overview|summary|job (summary|description|overview)|position (summary|overview)|role (summary|overview)|the role|(key |primary |main |core )?(responsibilities|duties)( and responsibilities)?|roles? (and|&) responsibilities|what you('| wi)ll do|what you('| wi)ll bring|what we('re| are) looking for|what you need|you have|you bring|(minimum |basic |required |preferred |desired |additional )?(qualifications|requirements|skills|experience)( required)?|must[- ]haves?|nice[- ]to[- ]haves?|good to have|bonus points|preferred|education|certifications?|benefits|perks|why (join us|us)|how (we hire|to apply)|our (process|team)|technical skills|tech(nology)? stack|environment|work schedule|schedule|compensation|salary|location)\s*:?$/i;
+const JD_BULLET = /^\s*(?:[•●▪◦‣∙·*\-–—]|\d{1,2}[.)]|[a-z][.)](?=\s))\s+/;
+function jdHtml(text) {
+  let t = String(text || '').replace(/\r\n?/g, '\n').replace(/ /g, ' ').trim();
+  if (!t) return '';
+  t = t.replace(/\s+[•●▪◦]\s+/g, '\n• ').replace(/([.:;])\s+(?=(?:\d{1,2}[.)]|[-–])\s+[A-Z])/g, '$1\n');
+  const lines = t.split('\n').map(l => l.replace(/\s+$/, ''));
+  const out = []; let para = [], list = null, listTag = 'ul';
+  const flushPara = () => { if (para.length) { out.push('<p>' + para.join(' ') + '</p>'); para = []; } };
+  const flushList = () => { if (list) { out.push('<' + listTag + '>' + list.map(li => '<li>' + li + '</li>').join('') + '</' + listTag + '>'); list = null; } };
+  const inline = s => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  lines.forEach(raw => {
+    const l = raw.trim();
+    if (!l) { flushPara(); flushList(); return; }
+    if (JD_BULLET.test(l)) {
+      flushPara();
+      const numbered = /^\s*\d{1,2}[.)]\s/.test(l);
+      if (list && (numbered ? 'ol' : 'ul') !== listTag) flushList();
+      if (!list) { list = []; listTag = numbered ? 'ol' : 'ul'; }
+      list.push(inline(l.replace(JD_BULLET, ''))); return;
+    }
+    const bare = l.replace(/^[#*_\s]+|[*_\s]+$/g, '');
+    const isHead = (JD_HEADS.test(bare) && bare.length <= 60) || (/:$/.test(bare) && bare.length <= 48 && !/[.!?]\s/.test(bare)) ||
+      (bare.length >= 4 && bare.length <= 40 && bare === bare.toUpperCase() && /[A-Z]{3}/.test(bare) && !/[.,]$/.test(bare));
+    if (isHead) { flushPara(); flushList(); out.push('<h4>' + esc(bare.replace(/:$/, '').toLowerCase().replace(/^\w/, c => c.toUpperCase()).replace(/\b(aws|sql|api|ui|ux|ci\/cd|it|us|w2|eeo)\b/gi, m => m.toUpperCase())) + '</h4>'); return; }
+    const kv = l.match(/^([A-Z][A-Za-z /&()'-]{1,28}):\s+(.{1,120})$/);
+    if (kv && /^(job title|title|position( title)?|role)$/i.test(kv[1].trim())) return;   // already the page heading
+    if (kv && !/[.!?]\s/.test(kv[2])) { flushPara(); flushList(); out.push('<p class="jd-kv"><b>' + esc(kv[1]) + ':</b> ' + inline(kv[2]) + '</p>'); return; }
+    if (list && /^[a-z(]/.test(l)) { list[list.length - 1] += ' ' + inline(l); return; }   // wrapped bullet line
+    flushList(); para.push(inline(l));
+  });
+  flushPara(); flushList();
+  return '<div class="jd">' + out.join('') + '</div>';
+}
 
 bind();
 route();
