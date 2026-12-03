@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%22116%22%20height%3D%22116%22%20rx%3D%2226%22%20fill%3D%22%230f2238%22%20stroke%3D%22%232a4a68%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2228%22%20width%3D%2215%22%20height%3D%2264%22%20rx%3D%227.5%22%20fill%3D%22%234de0c3%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2228%22%20width%3D%2215%22%20height%3D%2264%22%20rx%3D%227.5%22%20fill%3D%22%2370aaff%22%2F%3E%3Cpath%20d%3D%22M45%2072%20L75%2050%22%20stroke%3D%22%23bff5ea%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M66%2044%20L80%2046%20L76%2059%22%20stroke%3D%22%23bff5ea%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E">
 <link rel="canonical" href="https://jobs.intellisoft-tech.com/">
-<script>window.IJ_CONFIG = {"e":"Y2V4ZS9nYzFMRGZ3U250MGQtSDlzZi1MS0lFTGdyZWxHWXpCWkF5ZHJEYU14YnpwWTJEQ0FkU2ZJWDhHdWlMQlFMQnZrRWVUeWJjeWZLQS9zL3NvcmNhbS9tb2MuZWxnb29nLnRwaXJjcy8vOnNwdHRo","version":"1.29.0"};</script>
+<script>window.IJ_CONFIG = {"e":"Y2V4ZS9nYzFMRGZ3U250MGQtSDlzZi1MS0lFTGdyZWxHWXpCWkF5ZHJEYU14YnpwWTJEQ0FkU2ZJWDhHdWlMQlFMQnZrRWVUeWJjeWZLQS9zL3NvcmNhbS9tb2MuZWxnb29nLnRwaXJjcy8vOnNwdHRo","version":"1.30.1"};</script>
 <style>
 :root{--bg:#080f18;--bg2:#0c1825;--panel:#132438;--panel2:#1b324d;--line:#2a4563;--line2:#3c5e85;--text:#f2fbfe;--muted:#b8d8e1;--dim:#8aaeb7;
 --a:#6bc8e7;--a-ink:#ffffff;--b:#22d3ee;--c:#7fb4e7;--gold:#fbbf24;--bad:#fb7185;--good:#34d399;--warn:#fbbf24;--radius:16px;--shadow:0 30px 80px #0009;
@@ -5956,6 +5956,32 @@ function jdHtml(text) {
   flushPara(); flushList();
   return '<div class="jd">' + out.join('') + '</div>';
 }
+
+const ihVoiceJobsPage = PAGES.jobs;
+PAGES.jobs = () => {
+  const h = ihVoiceJobsPage();
+  if (!can('ADMIN')) return h;
+  return h.replace('<button class="btn secondary" data-action="import-jobs">', '<button class="btn secondary" data-action="jobs-voice" title="Format every job as your own requirement and hide client details">✦ Format all jobs</button><button class="btn secondary" data-action="import-jobs">');
+};
+Object.assign(ACTIONS, {
+  'jobs-voice': async (d, el) => {
+    try {
+      const p = await busy(el, call('formatAllJobs', { preview: true }));
+      openModal('Format all jobs', p.changes ? '<p>' + p.changes + ' of ' + p.total + ' open job' + (p.total === 1 ? '' : 's') + ' will be formatted as <b>' + esc(S.db.org.name) + '</b>\'s own requirement:</p>' +
+        '<ul class="small"><li>All content and wording are kept, organized under headings and bullets.</li><li>Client and customer names, project and program names, client managers, "a large bank"-style descriptions, rates, C2C, contacts and signatures are removed.</li>' +
+        '<li>"Our client is looking for…" becomes "' + esc(S.db.org.name) + ' is looking for…"; "client site" becomes "our site".</li><li>The original text is kept, so you can undo.</li></ul>' +
+        (p.sample ? '<h4>Example: ' + esc(p.sample.title) + '</h4><div class="grid g2"><div><div class="tiny dim">Before</div><div class="card flat small">' + jdHtml(p.sample.before) + '</div></div><div><div class="tiny dim">After</div><div class="card flat small">' + jdHtml(p.sample.after) + '</div></div></div>' : '') +
+        '<div class="row mt16"><button class="btn" data-action="jobs-voice-go">Format ' + p.changes + ' job' + (p.changes === 1 ? '' : 's') + '</button><button class="btn ghost" data-action="close-modal">Cancel</button></div>'
+        : '<p>All ' + p.total + ' open jobs are already formatted.</p><div class="row mt16"><button class="btn ghost" data-action="jobs-voice-undo">Undo the last formatting</button><button class="btn" data-action="close-modal">Close</button></div>', true);
+    } catch (e) { fail(e); }
+  },
+  'jobs-voice-go': async (d, el) => {
+    try { const r = await busy(el, call('formatAllJobs', {})); closeModal(); toast(r.changed + ' job' + (r.changed === 1 ? '' : 's') + ' formatted. Undo is under "Format all jobs".', 'ok', 7000); await refresh(); } catch (e) { fail(e); }
+  },
+  'jobs-voice-undo': async (d, el) => {
+    try { const r = await busy(el, call('undoFormatAllJobs')); closeModal(); toast(r.restored + ' job' + (r.restored === 1 ? '' : 's') + ' restored.', 'ok'); await refresh(); } catch (e) { fail(e); }
+  }
+});
 
 bind();
 route();
